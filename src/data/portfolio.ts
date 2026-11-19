@@ -206,6 +206,32 @@ export const otherProjects: OtherProject[] = [
     tagLabel: 'E-Shop',
 
   },
+
+  {
+    name: 'MYCHAT Backend API',
+    description:
+      'RESTful backend service built with Spring Boot, Java and MySQL, supporting real-time communication and API documentation.',
+    image: '/images/projects/mychat/mychat_backend.png',
+    tech: ['Java 21', 'Spring Boot', 'MySQL', 'WebSocket', 'JWT', 'FCM'],
+    href: 'https://mychat-umla.onrender.com/swagger-ui/index.html',
+    github: 'https://github.com/SARONCHAIRIN/MYCHAT',
+    tagLabel: 'Backend API',
+  },
+
+
+  {
+    name: 'MYCHAT Flutter Frontend',
+    description:
+      'Cross-platform real-time chat application built with Flutter, Dart, Dio and Riverpod.',
+    image: '/images/projects/mychat/mychat_frontend.png',
+    tech: ['Flutter', 'Dart', 'Dio', 'Riverpod'],
+    href: 'https://mychat-three-flame.vercel.app',
+    github: 'https://github.com/SARONCHAIRIN/MYCHAT-Flutter',
+    tagLabel: 'Flutter',
+  },
+
+
+
 ];
 
 export type EducationItem = {
