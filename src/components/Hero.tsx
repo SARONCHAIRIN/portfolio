@@ -1,12 +1,40 @@
 import { ArrowUpRight, Download, Github, Linkedin, Facebook, MapPin } from 'lucide-react';
 import { profile } from '@/data/portfolio';
 import { useApp } from '@/context/AppContext';
+import { useEffect, useState } from 'react';
 
 const PROFILE_IMAGE_URL =
   '/images/profile/chhairin_profile.jpg';
 
 export default function Hero() {
   const { t } = useApp();
+  const animatedTitle = useTypewriter(t.hero.title, 120, 60, 1500);
+  function useTypewriter(text: string, speed = 100, deleteSpeed = 50, pause = 1500) {
+    const [displayText, setDisplayText] = useState('');
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    useEffect(() => {
+      let timeout: ReturnType<typeof setTimeout>;
+
+      if (!isDeleting && displayText === text) {
+        timeout = setTimeout(() => setIsDeleting(true), pause);
+      } else if (isDeleting && displayText === '') {
+        setIsDeleting(false);
+      } else {
+        timeout = setTimeout(() => {
+          setDisplayText(
+            isDeleting
+              ? text.substring(0, displayText.length - 1)
+              : text.substring(0, displayText.length + 1)
+          );
+        }, isDeleting ? deleteSpeed : speed);
+      }
+
+      return () => clearTimeout(timeout);
+    }, [displayText, isDeleting, text, speed, deleteSpeed, pause]);
+
+    return displayText;
+  }
 
   return (
     <section id="home" className="relative overflow-hidden pt-28 sm:pt-36 lg:pt-40">
@@ -57,9 +85,13 @@ export default function Hero() {
 
             <h1
               className="mt-3 text-[2.75rem] font-extrabold leading-[1.04] tracking-tightest animate-fade-up sm:text-6xl lg:text-7xl"
-              style={{ animationDelay: '120ms', color: 'var(--text-primary)' }}
+              style={{
+                animationDelay: '120ms',
+              }}
             >
-              {t.hero.title}
+              <span className="text-gradient">
+                {animatedTitle || t.hero.title}
+              </span>
             </h1>
 
             <p
