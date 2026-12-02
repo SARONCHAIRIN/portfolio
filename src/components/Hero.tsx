@@ -2,6 +2,7 @@ import { ArrowUpRight, Download, Github, Linkedin, Facebook, MapPin } from 'luci
 import { profile } from '@/data/portfolio';
 import { useApp } from '@/context/AppContext';
 import { useEffect, useState } from 'react';
+import GridBackground from '@/components/GridBackground';
 
 const PROFILE_IMAGE_URL =
   '/images/profile/chhairin_profile.jpg';
@@ -38,6 +39,9 @@ export default function Hero() {
 
   return (
     <section id="home" className="relative overflow-hidden pt-28 sm:pt-36 lg:pt-40">
+      <GridBackground />
+
+
       {/* Ambient background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div

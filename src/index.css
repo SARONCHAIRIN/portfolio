@@ -46,6 +46,72 @@
     pointer-events: none;
   }
 
+
+
+
+
+  /* =================================
+   CUSTOM CURSOR
+================================= */
+
+  .custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    will-change: left, top;
+  }
+
+  /* Center dot */
+  .cursor-dot {
+    width: 8px;
+    height: 8px;
+    background: #8b5cf6;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.8);
+  }
+
+  /* Outer ring */
+  .cursor-ring {
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid #8b5cf6;
+    transition:
+      width 0.25s ease,
+      height 0.25s ease,
+      background 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  /* Hover effect */
+  .cursor-ring.cursor-hover {
+    width: 60px;
+    height: 60px;
+    background: rgba(139, 92, 246, 0.12);
+    border-color: #a78bfa;
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
+  }
+
+  /* Hide native cursor on desktop */
+  @media (hover: hover) and (pointer: fine) {
+
+    body,
+    body a,
+    body button {
+      cursor: none;
+    }
+  }
+
+  /* Mobile */
+  @media (pointer: coarse) {
+    .custom-cursor {
+      display: none !important;
+    }
+  }
+
   /* ===== DARK THEME (default) =====
   :root,
   .dark {
@@ -102,6 +168,214 @@
 
     --grid-line: rgba(139, 92, 246, 0.055);
   }
+
+
+  /* ==========================================
+   PREMIUM 3D PURPLE CYBER GRID
+========================================== */
+
+  #home {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* Background */
+  .grid-background {
+    --grid-size: 65px;
+    --grid-color: rgba(139, 92, 246, 0.18);
+
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Grid Container */
+  .grid-container {
+    position: absolute;
+    inset: 0;
+    perspective: 800px;
+    overflow: hidden;
+  }
+
+  /* 3D Grid Plane */
+  .grid-plane {
+    position: absolute;
+    width: 180%;
+    height: 110%;
+    left: 50%;
+    bottom: -48%;
+
+    transform: translateX(-50%) rotateX(65deg);
+    transform-origin: center bottom;
+  }
+
+  /* Grid Lines */
+  .grid-lines,
+  .grid-glow {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Main Grid */
+  .grid-lines::before,
+  .grid-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image:
+      repeating-linear-gradient(to right,
+        var(--grid-color) 0px,
+        var(--grid-color) 1px,
+        transparent 1px,
+        transparent var(--grid-size)),
+      repeating-linear-gradient(to bottom,
+        var(--grid-color) 0px,
+        var(--grid-color) 1px,
+        transparent 1px,
+        transparent var(--grid-size));
+
+    background-size: var(--grid-size) var(--grid-size);
+
+    animation: cyber-grid-move 4s linear infinite;
+  }
+
+  /* Grid Glow */
+  .grid-glow {
+    filter: blur(10px);
+    opacity: 0.45;
+    mix-blend-mode: screen;
+  }
+
+  /* Grid Fade */
+  .grid-lines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(to bottom,
+        transparent 0%,
+        transparent 35%,
+        var(--grid-fade, #f8fafc) 100%);
+  }
+
+  /* Ambient Lighting */
+  .grid-ambient-glow {
+    position: absolute;
+    inset: -20%;
+
+    background:
+      radial-gradient(ellipse at 50% 65%,
+        rgba(139, 92, 246, 0.12),
+        transparent 45%),
+      radial-gradient(ellipse at 80% 40%,
+        rgba(59, 130, 246, 0.08),
+        transparent 45%);
+
+    filter: blur(50px);
+
+    animation: ambient-pulse 8s ease-in-out infinite alternate;
+  }
+
+  /* Grid Animation */
+  @keyframes cyber-grid-move {
+    from {
+      background-position: 0 0;
+    }
+
+    to {
+      background-position: 0 65px;
+    }
+  }
+
+  /* Ambient Animation */
+  @keyframes ambient-pulse {
+    from {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  /* Keep Content Above Background */
+  #home>*:not(.grid-background) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ==========================================
+   LIGHT MODE
+========================================== */
+
+  #home .grid-background {
+    --grid-color: rgba(124, 58, 237, 0.13);
+    --grid-fade: #f8fafc;
+  }
+
+  /* ==========================================
+   DARK MODE
+========================================== */
+
+  .dark #home .grid-background {
+    --grid-color: rgba(139, 92, 246, 0.30);
+    --grid-fade: #080514;
+  }
+
+  .dark #home .grid-ambient-glow {
+    background:
+      radial-gradient(ellipse at 50% 65%,
+        rgba(139, 92, 246, 0.18),
+        transparent 45%),
+      radial-gradient(ellipse at 80% 40%,
+        rgba(59, 130, 246, 0.13),
+        transparent 45%);
+  }
+
+  .dark #home .grid-glow {
+    opacity: 0.65;
+  }
+
+  /* ==========================================
+   RESPONSIVE
+========================================== */
+
+  @media (max-width: 768px) {
+    .grid-background {
+      --grid-size: 45px;
+    }
+
+    .grid-plane {
+      width: 220%;
+      height: 100%;
+      bottom: -30%;
+    }
+
+    .grid-glow {
+      filter: blur(6px);
+    }
+  }
+
+  /* ==========================================
+   REDUCED MOTION
+========================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .grid-lines::before,
+    .grid-glow::before,
+    .grid-ambient-glow {
+      animation: none !important;
+    }
+  }
+
+
 
 
 

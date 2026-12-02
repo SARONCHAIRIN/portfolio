@@ -9,11 +9,14 @@ import Experience from '@/components/Experience';
 import Education from '@/components/Education';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import CustomCursor from './components/CustomCursor';
 
 
 function App() {
   return (
     <AppProvider>
+      <CustomCursor />
+
       <div className="min-h-screen">
         <Navbar />
         <main>
