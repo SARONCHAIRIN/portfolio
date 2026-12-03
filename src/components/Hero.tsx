@@ -2,7 +2,6 @@ import { ArrowUpRight, Download, Github, Linkedin, Facebook, MapPin } from 'luci
 import { profile } from '@/data/portfolio';
 import { useApp } from '@/context/AppContext';
 import { useEffect, useState } from 'react';
-import GridBackground from '@/components/GridBackground';
 
 const PROFILE_IMAGE_URL =
   '/images/profile/chhairin_profile.jpg';
@@ -10,6 +9,7 @@ const PROFILE_IMAGE_URL =
 export default function Hero() {
   const { t } = useApp();
   const animatedTitle = useTypewriter(t.hero.title, 120, 60, 1500);
+  // const animatedTitle = t.hero.title;
   function useTypewriter(text: string, speed = 100, deleteSpeed = 50, pause = 1500) {
     const [displayText, setDisplayText] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
@@ -39,7 +39,6 @@ export default function Hero() {
 
   return (
     <section id="home" className="relative overflow-hidden pt-28 sm:pt-36 lg:pt-40">
-      <GridBackground />
 
 
       {/* Ambient background */}
