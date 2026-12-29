@@ -1,0 +1,146 @@
+.orbit {
+    --s: clamp(300px, 90vw, 520px);
+    --d: calc(var(--s) * .075);
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+}
+
+.orbit-ring,
+.orbit-photo,
+.orbit-item {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+}
+
+.orbit-ring {
+    width: calc(var(--s) * var(--n) * 2);
+    height: calc(var(--s) * var(--n) * 2);
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--accent);
+    opacity: .3;
+}
+
+/* the sun */
+.orbit-photo {
+    width: 37%;
+    height: 37%;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    border: 3px solid #fbbf24;
+    animation: sun-glow 3s ease-in-out infinite;
+}
+
+.orbit-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+}
+
+/* planets: centered exactly on their own ring */
+.orbit-item {
+    --r: calc(var(--s) * var(--n));
+    width: var(--d);
+    height: var(--d);
+    margin: calc(var(--d) / -2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    box-shadow: 0 4px 12px -3px rgba(0, 0, 0, .35);
+    transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+    animation: orbit-move linear infinite;
+}
+
+.orbit-item>img,
+.orbit-item>svg {
+    width: 60%;
+    height: 60%;
+}
+
+/* the moon */
+.moon-path {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--d) * 1.7);
+    height: calc(var(--d) * 1.7);
+    transform: translate(-50%, -50%);
+}
+
+.moon-path::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed var(--accent-border);
+}
+
+.moon {
+    position: absolute;
+    inset: 0;
+    animation: moon-spin 3s linear infinite;
+}
+
+.moon img {
+    position: absolute;
+    top: calc(var(--d) * -.24);
+    left: 50%;
+    width: calc(var(--d) * .48);
+    height: calc(var(--d) * .48);
+    margin-left: calc(var(--d) * -.24);
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--bg-card);
+}
+
+/* the second rotate keeps each icon upright */
+@keyframes orbit-move {
+    from {
+        transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+    }
+
+    to {
+        transform: rotate(calc(var(--a) + 360deg)) translateX(var(--r)) rotate(calc(-1 * var(--a) - 360deg));
+    }
+}
+
+@keyframes moon-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes sun-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 20px rgba(251, 191, 36, .35);
+    }
+
+    50% {
+        box-shadow: 0 0 45px 8px rgba(251, 191, 36, .5);
+    }
+}
+
+/* bigger size */
+.orbit {
+    --s: clamp(300px, 90vw, 560px);
+    --d: calc(var(--s) * .082);
+}
+
+.orbit-photo {
+    width: 38%;
+    height: 38%;
+}
+
+@media (min-width: 1024px) {
+    .orbit {
+        --s: min(45vw, 680px);
+    }
+}

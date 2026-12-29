@@ -2,6 +2,7 @@ import { ArrowUpRight, Download, Github, Linkedin, Facebook, MapPin } from 'luci
 import { profile } from '@/data/portfolio';
 import { useApp } from '@/context/AppContext';
 import { useEffect, useState } from 'react';
+import ProfilePhoto from '@/components/ProfilePhoto';
 
 const PROFILE_IMAGE_URL =
   '/images/profile/chhairin_profile.jpg';
@@ -175,82 +176,8 @@ export default function Hero() {
           </div>
 
           {/* === RIGHT: Profile photo === */}
-          <div
-            className="flex shrink-0 animate-fade-up items-center justify-center"
-            style={{ animationDelay: '200ms' }}
-          >
-            <div className="relative">
-              {/* Decorative glow behind image */}
-              <div
-                className="pointer-events-none absolute -inset-6 rounded-full blur-2xl"
-
-                style={{ backgroundColor: 'var(--accent-bg)' }}
-              />
-
-
-              {/* Decorative code-bracket watermark */}
-              <span
-
-                className="pointer-events-none absolute -left-4 top-4 select-none font-mono text-2xl font-bold opacity-20"
-                style={{ color: 'var(--accent)' }}
-              >
-                {'</>'}
-              </span>
-              <span
-                className="pointer-events-none absolute -right-3 bottom-6 select-none font-mono text-xl font-bold opacity-15"
-                style={{ color: 'var(--accent)' }}
-              >
-                {'{ }'}
-              </span>
-
-              {/* Image container */}
-              <div
-                className="relative overflow-hidden rounded-full"
-                style={{
-                  width: 'clamp(280px, 60vw, 400px)',
-                  height: 'clamp(280px, 60vw, 400px)',
-                  border: '2px solid var(--accent-border)',
-                  boxShadow:
-                    '0 0 0 1px var(--border), 0 20px 50px -12px rgba(0,0,0,0.3), 0 0 30px -5px var(--accent-bg)',
-                  backgroundColor: 'var(--bg-elevated)',
-                }}
-              >
-                <img
-                  src={PROFILE_IMAGE_URL}
-                  alt="CHHAIRIN SARON - Flutter Developer"
-                  className="h-full w-full object-cover"
-                  style={{
-                    objectPosition: 'center 20%',
-                  }}
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Small floating tech badges */}
-              <div
-                className="absolute -right-3 top-8 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold shadow-lg sm:-right-5"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  border: '1px solid var(--accent-border)',
-                  color: 'var(--accent-text)',
-                }}
-              >
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
-                Flutter
-              </div>
-              <div
-                className="absolute -left-3 bottom-10 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold shadow-lg sm:-left-5"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  border: '1px solid var(--border-strong)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--accent)' }} />
-                Dart
-              </div>
-            </div>
+          <div className="flex shrink-0 items-center justify-center py-8">
+            <ProfilePhoto src={PROFILE_IMAGE_URL} />
           </div>
         </div>
       </div>
