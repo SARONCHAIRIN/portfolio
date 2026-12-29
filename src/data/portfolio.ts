@@ -230,6 +230,17 @@ export const otherProjects: OtherProject[] = [
     tagLabel: 'Flutter',
   },
 
+  {
+    name: 'Portfolio Website',
+    description:
+      'Personal developer portfolio with a solar system profile animation, light and dark themes, and English and Khmer languages.',
+    image: '/images/projects/portfolio/portfolio.png',
+    tech: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Vercel'],
+    href: 'https://portfolio-sarorn-chhairin.vercel.app',
+    github: 'https://github.com/SARONCHAIRIN/portfolio',
+    tagLabel: 'React',
+  },
+
 
 
 ];
