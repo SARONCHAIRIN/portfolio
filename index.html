@@ -25,20 +25,18 @@
     <link rel="icon" type="image/jpeg" href="/images/profile/chhairin_profile.jpg?v=2" />
     <link rel="apple-touch-icon" href="/images/profile/chhairin_profile.jpg?v=2" />
     <script>
-        // Anti-flash: apply theme before paint
-        (function () {
-            try {
-                var stored = localStorage.getItem('portfolio-theme');
-                var theme = stored;
-                if (theme !== 'dark' && theme !== 'light') {
-                    theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-                }
-                var root = document.documentElement;
-                root.classList.add(theme);
-                root.style.colorScheme = theme;
-            } catch (e) { }
-        })();
-    </script>
+    // Anti-flash: apply theme before paint
+    (function () {
+        try {
+            var stored = localStorage.getItem('portfolio-theme');
+            var theme = (stored === 'dark' || stored === 'light') ? stored : 'dark';
+            var root = document.documentElement;
+            root.classList.remove('light', 'dark');
+            root.classList.add(theme);
+            root.style.colorScheme = theme;
+        } catch (e) { }
+    })();
+</script>
 </head>
 
 <body>
