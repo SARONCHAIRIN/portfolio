@@ -186,6 +186,13 @@ export const translations = {
       m3Title: 'Bachelor of Information Technology — RUPP',
       m3Summary:
         'Currently in Year 3, Semester 1 at the Royal University of Phnom Penh, applying coursework directly to real Flutter application development.',
+      personal: 'Personal project',
+      m4Title: 'MYCHAT — Real-Time Chat App',
+      m4Summary: 'Built a chat application with a Spring Boot and MySQL backend and a Flutter client, using WebSocket for real-time messaging, JWT for authentication and FCM.',
+      m5Title: 'Household Food System — Full Stack',
+      m5Summary: 'Built a Node.js and Express REST API documented with Swagger, plus a React web app for managing shared household meals and costs.',
+      m6Title: 'Portfolio Website & CI/CD Pipeline',
+      m6Summary: 'Built this portfolio with React and TypeScript, and set up a Jenkins pipeline that checks, builds and deploys it to Vercel.',
       note: 'Based on my CV. No companies, dates or roles invented.',
     },
     education: {
@@ -409,6 +416,13 @@ export const translations = {
       m3Title: 'បរិញ្ញាបត្រផ្នែក IT — RUPP',
       m3Summary:
         'បច្ចុប្បន្នកំពុងសិក្សាឆមាសទី 1 ឆ្នាំទី 3 នៅសាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ ដោយអនុវត្តការសិក្សាទៅការបង្កើតកម្មវិធី Flutter ពិតប្រាកដ។',
+      personal: 'គម្រោងផ្ទាល់ខ្លួន',
+      m4Title: 'MYCHAT — កម្មវិធីជជែកពេលវេលាជាក់ស្តែង',
+      m4Summary: 'បង្កើតកម្មវិធីជជែកដែលមាន Backend ប្រើ Spring Boot និង MySQL ហើយ Client ប្រើ Flutter ដោយប្រើ WebSocket សម្រាប់ផ្ញើសារភ្លាមៗ JWT សម្រាប់ Authentication និង FCM។',
+      m5Title: 'ប្រព័ន្ធអាហារក្នុងផ្ទះ — Full Stack',
+      m5Summary: 'បង្កើត REST API ដោយប្រើ Node.js និង Express ជាមួយឯកសារ Swagger និងកម្មវិធីវេប React សម្រាប់គ្រប់គ្រងអាហារ និងការចំណាយរួមក្នុងផ្ទះ។',
+      m6Title: 'គេហទំព័រ Portfolio និង CI/CD Pipeline',
+      m6Summary: 'បង្កើត Portfolio នេះដោយប្រើ React និង TypeScript ហើយរៀបចំ Jenkins Pipeline ដើម្បីត្រួតពិនិត្យ Build និង Deploy ទៅ Vercel។',
       note: 'ផ្អែកលើ CV របស់ខ្ញុំ។ មិនបានបង្កើតក្រុមហ៊ុន កាលបរិច្ឆេទ ឬតួនាទីឡើយ។',
     },
     education: {

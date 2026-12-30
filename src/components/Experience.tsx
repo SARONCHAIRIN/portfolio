@@ -22,6 +22,27 @@ export default function Experience() {
       icon: Code2,
     },
     {
+      period: t.experience.personal,
+      title: t.experience.m4Title,
+      summary: t.experience.m4Summary,
+      tags: ['Java', 'Spring Boot', 'MySQL', 'WebSocket', 'Flutter'],
+      icon: Code2,
+    },
+    {
+      period: t.experience.personal,
+      title: t.experience.m5Title,
+      summary: t.experience.m5Summary,
+      tags: ['Node.js', 'Express', 'React', 'TypeScript', 'Swagger'],
+      icon: Code2,
+    },
+    {
+      period: t.experience.personal,
+      title: t.experience.m6Title,
+      summary: t.experience.m6Summary,
+      tags: ['React', 'TypeScript', 'Jenkins', 'Vercel'],
+      icon: Code2,
+    },
+    {
       period: t.experience.ongoing,
       title: t.experience.m3Title,
       summary: t.experience.m3Summary,
