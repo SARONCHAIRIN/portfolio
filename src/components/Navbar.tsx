@@ -1,728 +1,202 @@
-import { useEffect, useState } from 'react';
-import {
-  Menu,
-  X,
-  Download,
-  Sun,
-  Moon,
-  Languages,
-  ArrowDownToLine,
-} from 'lucide-react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { Menu, X, Sun, Moon, Globe, ChevronDown, Download } from 'lucide-react';
 
-import { navItems, profile } from '@/data/portfolio';
+import { profile } from '@/data/portfolio';
 import { useApp } from '@/context/AppContext';
+
+const PROFILE_IMAGE = '/images/profile/chhairin_profile.jpg';
+
+type Link = { href: string; key: string; label: string };
+type Item = Link & { children?: Link[] };
+
+/* `key` looks up the translation in t.nav; `label` is the English fallback.
+   Each href must match a section id on your page. */
+const ITEMS: Item[] = [
+  { href: '#home', key: 'home', label: 'Home' },
+  { href: '#about', key: 'about', label: 'About' },
+  {
+    href: '#work',
+    key: 'work',
+    label: 'Work',
+    children: [
+      { href: '#experience', key: 'experience', label: 'Experience' },
+      { href: '#education', key: 'education', label: 'Education' },
+      { href: '#devops', key: 'devops', label: 'DevOps' },
+      { href: '#skills', key: 'skills', label: 'Skills' },
+      { href: '#projects', key: 'projects', label: 'Projects' },
+    ],
+  },
+  { href: '#contact', key: 'contact', label: 'Contact' },
+];
+
+const LINKS: Link[] = ITEMS.flatMap((i) => i.children ?? [i]);
+
+const COLORS = {
+  dark: { '--nav-bg': '#0c0820', '--nav-menu': '#0f0b28', '--nav-soft': '#17132a', '--nav-line': 'rgba(255,255,255,0.09)', '--nav-text': '#f4f2fa', '--nav-muted': '#a9a7c0' },
+  light: { '--nav-bg': '#ffffff', '--nav-menu': '#ffffff', '--nav-soft': '#f0eef9', '--nav-line': 'rgba(20,10,50,0.10)', '--nav-text': '#151029', '--nav-muted': '#5d5975' },
+};
+
+const ACTIVE = 'bg-gradient-to-r from-[#7c3fe4] to-[#4f82ee] text-white';
+const IDLE = 'text-[var(--nav-muted)] hover:bg-[var(--nav-soft)] hover:text-[var(--nav-text)]';
+const ROUND = 'flex h-9 items-center justify-center rounded-full border border-[var(--nav-line)] bg-[var(--nav-soft)] text-[var(--nav-text)]';
 
 export default function Navbar() {
   const { theme, toggleTheme, lang, setLang, t } = useApp();
+  const labels = (t.nav ?? {}) as unknown as Record<string, string>;
+  const text = (link: Link) => labels[link.key] ?? link.label;
 
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('#home');
+  const [open, setOpen] = useState(false); // mobile menu
+  const [work, setWork] = useState(false); // Work dropdown
+  const [active, setActive] = useState('#home');
 
-  /* ---------------------------------
-   * Navbar scroll state
-   * --------------------------------- */
+  /* Highlight the section on screen */
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
-    handleScroll();
-
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
-  /* ---------------------------------
-   * Detect active section
-   * --------------------------------- */
-  useEffect(() => {
-    const sectionIds = [
-      'home',
-      ...navItems.map((item) => item.href.replace('#', '')),
-    ];
-
     const observer = new IntersectionObserver(
       (entries) => {
-        const visibleEntry = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) =>
-              b.intersectionRatio - a.intersectionRatio
-          )[0];
-
-        if (visibleEntry) {
-          setActiveSection(`#${visibleEntry.target.id}`);
-        }
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setActive(`#${hit.target.id}`);
       },
-      {
-        rootMargin: '-30% 0px -55% 0px',
-        threshold: [0.1, 0.25, 0.5],
-      }
+      { rootMargin: '-30% 0px -60% 0px' }
     );
-
-    sectionIds.forEach((id) => {
-      const section = document.getElementById(id);
-
-      if (section !== null) {
-        observer.observe(section);
-      }
+    LINKS.forEach(({ href }) => {
+      const section = document.getElementById(href.slice(1));
+      if (section) observer.observe(section);
     });
-
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
-  /* ---------------------------------
-   * Lock body scroll on mobile menu
-   * --------------------------------- */
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [open]);
-
-  /* ---------------------------------
-   * Close menu on Escape
-   * --------------------------------- */
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
         setOpen(false);
+        setWork(false);
       }
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const close = () => setOpen(false);
-
-  const handleNavigation = (href: string) => {
-    setActiveSection(href);
-    close();
+  const go = (href: string) => {
+    setActive(href);
+    setOpen(false);
+    setWork(false);
   };
 
+  const link = (item: Link, extra: string) => (
+    <a
+      key={item.href}
+      href={item.href}
+      onClick={() => go(item.href)}
+      className={`${extra} text-sm font-medium transition-colors ${active === item.href ? ACTIVE : IDLE}`}
+    >
+      {text(item)}
+    </a>
+  );
+
   return (
-    <>
-      <header
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-all duration-300 sm:px-5 lg:px-8"
-      >
-        <nav
-          className={`
-            mx-auto flex max-w-7xl items-center justify-between
-            rounded-2xl px-3 transition-all duration-300
-            sm:px-4
-            ${scrolled || open
-              ? 'h-16 shadow-[0_8px_32px_rgba(0,0,0,0.08)]'
-              : 'h-16 sm:h-[68px]'
-            }
-          `}
-          style={{
-            border:
-              scrolled || open
-                ? '1px solid var(--border)'
-                : '1px solid transparent',
+    <header
+      className="fixed inset-x-0 top-0 z-50 px-3 pt-3"
+      style={COLORS[theme === 'dark' ? 'dark' : 'light'] as CSSProperties}
+    >
+      <nav className="relative mx-auto flex h-16 max-w-7xl items-center justify-between rounded-[22px] border border-[var(--nav-line)] bg-[var(--nav-bg)] px-3 sm:px-5">
+        <a href="#home" onClick={() => go('#home')} className="flex items-center gap-3">
+          <img src={PROFILE_IMAGE} alt="" className="h-10 w-10 rounded-full border-2 border-[var(--nav-line)] object-cover" />
+          <span className="whitespace-nowrap text-xs font-semibold tracking-[0.22em] text-[var(--nav-text)] sm:text-sm">
+            CHHAIRIN
+          </span>
+        </a>
 
-            backgroundColor:
-              scrolled || open
-                ? 'color-mix(in srgb, var(--bg) 82%, transparent)'
-                : 'color-mix(in srgb, var(--bg) 20%, transparent)',
+        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex">
+          {ITEMS.map((item) => {
+            if (!item.children) return link(item, 'flex h-9 items-center rounded-full px-4');
 
-            backdropFilter:
-              scrolled || open
-                ? 'blur(22px) saturate(180%)'
-                : 'blur(8px)',
-
-            WebkitBackdropFilter:
-              scrolled || open
-                ? 'blur(22px) saturate(180%)'
-                : 'blur(8px)',
-          }}
-        >
-          {/* =========================
-              Brand
-          ========================== */}
-          <a
-            onClick={() => handleNavigation('#home')}
-            className="group flex shrink-0 items-center gap-3"
-            aria-label="Go to home"
-          >
-            <div
-              className="
-      relative h-10 w-10 shrink-0
-      overflow-hidden rounded-xl
-      transition-all duration-300
-      group-hover:-translate-y-0.5
-      group-hover:scale-[1.05]
-    "
-              style={{
-                border: '1px solid var(--accent-border)',
-                boxShadow:
-                  '0 6px 20px color-mix(in srgb, var(--accent) 18%, transparent)',
-              }}
-            >
-              <img
-                src="/images/profile/chhairin_profile.jpg"
-                alt="Chhairin profile"
-                className="
-        h-full w-full
-        object-cover object-center
-        transition-transform duration-300
-        group-hover:scale-110
-      "
-              />
-            </div>
-
-            <div className="hidden flex-col sm:flex">
-              <span
-                className="
-        text-[14px] font-bold
-        leading-none tracking-[0.04em]
-      "
-                style={{
-                  color: 'var(--text-primary)',
-                }}
-              >
-                CHHAIRIN
-                <span
-                  className="ml-0.5"
-                  style={{
-                    color: 'var(--accent)',
-                  }}
-                >
-                  .
-                </span>
-              </span>
-
-              <span
-                className="
-        mt-1 text-[10px] font-medium
-        uppercase tracking-[0.18em]
-      "
-                style={{
-                  color: 'var(--text-muted)',
-                }}
-              >
-                Developer Portfolio
-              </span>
-            </div>
-          </a>
-          {/* =========================
-              Desktop Navigation
-          ========================== */}
-          <div
-            className="
-              absolute left-1/2 hidden
-              -translate-x-1/2
-              items-center rounded-xl
-              p-1 lg:flex
-            "
-            style={{
-              backgroundColor:
-                'color-mix(in srgb, var(--surface) 65%, transparent)',
-              border: '1px solid var(--border)',
-            }}
-          >
-            {navItems.map((item) => {
-              const isActive =
-                activeSection === item.href;
-
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() =>
-                    handleNavigation(item.href)
-                  }
-                  className="
-                    relative rounded-lg px-3.5 py-2
-                    text-[13px] font-medium
-                    transition-all duration-200
-                  "
-                  style={{
-                    color: isActive
-                      ? 'var(--text-primary)'
-                      : 'var(--text-secondary)',
-
-                    backgroundColor: isActive
-                      ? 'var(--accent-bg)'
-                      : 'transparent',
-                  }}
-                >
-                  {t.nav[item.labelKey]}
-
-                  {isActive && (
-                    <span
-                      className="
-                        absolute bottom-[3px]
-                        left-1/2 h-[2px] w-4
-                        -translate-x-1/2
-                        rounded-full
-                      "
-                      style={{
-                        backgroundColor: 'var(--accent)',
-                      }}
-                    />
-                  )}
-                </a>
-              );
-            })}
-          </div>
-
-          {/* =========================
-              Right Actions
-          ========================== */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Language switcher */}
-            <div
-              className="
-                hidden h-10 items-center
-                rounded-xl p-1 sm:flex
-              "
-              style={{
-                border: '1px solid var(--border-strong)',
-                backgroundColor:
-                  'color-mix(in srgb, var(--surface) 55%, transparent)',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                className="
-                  flex h-8 items-center
-                  rounded-lg px-2.5
-                  text-xs font-bold
-                  transition-all duration-200
-                "
-                style={{
-                  backgroundColor:
-                    lang === 'en'
-                      ? 'var(--accent-bg)'
-                      : 'transparent',
-
-                  color:
-                    lang === 'en'
-                      ? 'var(--accent-text)'
-                      : 'var(--text-muted)',
-
-                  boxShadow:
-                    lang === 'en'
-                      ? 'inset 0 0 0 1px var(--accent-border)'
-                      : 'none',
-                }}
-                aria-label="Switch to English"
-              >
-                EN
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLang('km')}
-                className="
-                  flex h-8 items-center
-                  rounded-lg px-2.5
-                  font-khmer text-xs font-semibold
-                  transition-all duration-200
-                "
-                style={{
-                  backgroundColor:
-                    lang === 'km'
-                      ? 'var(--accent-bg)'
-                      : 'transparent',
-
-                  color:
-                    lang === 'km'
-                      ? 'var(--accent-text)'
-                      : 'var(--text-muted)',
-
-                  boxShadow:
-                    lang === 'km'
-                      ? 'inset 0 0 0 1px var(--accent-border)'
-                      : 'none',
-                }}
-                aria-label="Switch to Khmer"
-              >
-                ខ្មែរ
-              </button>
-            </div>
-
-            {/* Theme */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={
-                theme === 'dark'
-                  ? 'Switch to light mode'
-                  : 'Switch to dark mode'
-              }
-              title={
-                theme === 'dark'
-                  ? 'Light mode'
-                  : 'Dark mode'
-              }
-              className="
-                group relative flex h-10 w-10
-                items-center justify-center
-                overflow-hidden rounded-xl
-                transition-all duration-200
-                hover:-translate-y-0.5
-              "
-              style={{
-                border: '1px solid var(--border-strong)',
-                color: 'var(--text-secondary)',
-                backgroundColor:
-                  'color-mix(in srgb, var(--surface) 55%, transparent)',
-              }}
-            >
-              <span
-                className="
-                  absolute inset-0 opacity-0
-                  transition-opacity duration-200
-                  group-hover:opacity-100
-                "
-                style={{
-                  backgroundColor: 'var(--accent-bg)',
-                }}
-              />
-
-              {theme === 'dark' ? (
-                <Sun className="relative z-10 h-[18px] w-[18px]" />
-              ) : (
-                <Moon className="relative z-10 h-[18px] w-[18px]" />
-              )}
-            </button>
-
-            {/* Resume CTA */}
-            <a
-              href={profile.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="
-                group hidden h-10 items-center
-                gap-2 rounded-xl px-4
-                text-[13px] font-semibold
-                text-white transition-all
-                duration-200
-                hover:-translate-y-0.5
-                md:inline-flex
-              "
-              style={{
-                backgroundColor: 'var(--accent)',
-                boxShadow:
-                  '0 8px 24px color-mix(in srgb, var(--accent) 20%, transparent)',
-              }}
-            >
-              <Download className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
-
-              {t.nav.resume}
-            </a>
-
-            {/* Mobile menu */}
-            <button
-              type="button"
-              onClick={() =>
-                setOpen((current) => !current)
-              }
-              aria-label={
-                open ? 'Close menu' : 'Open menu'
-              }
-              aria-expanded={open}
-              className="
-                relative inline-flex h-10 w-10
-                items-center justify-center
-                rounded-xl transition-all
-                duration-200 lg:hidden
-              "
-              style={{
-                border: '1px solid var(--border-strong)',
-                color: open
-                  ? 'var(--accent-text)'
-                  : 'var(--text-secondary)',
-
-                backgroundColor: open
-                  ? 'var(--accent-bg)'
-                  : 'color-mix(in srgb, var(--surface) 55%, transparent)',
-              }}
-            >
-              <span
-                className={`
-                  absolute transition-all duration-200
-                  ${open
-                    ? 'scale-75 opacity-0'
-                    : 'scale-100 opacity-100'
-                  }
-                `}
-              >
-                <Menu className="h-5 w-5" />
-              </span>
-
-              <span
-                className={`
-                  absolute transition-all duration-200
-                  ${open
-                    ? 'scale-100 opacity-100'
-                    : 'scale-75 opacity-0'
-                  }
-                `}
-              >
-                <X className="h-5 w-5" />
-              </span>
-            </button>
-          </div>
-        </nav>
-
-        {/* =========================
-            Mobile Dropdown
-        ========================== */}
-        <div
-          className={`
-            mx-auto max-w-7xl
-            overflow-hidden
-            transition-all duration-300
-            ease-out lg:hidden
-            ${open
-              ? 'mt-2 max-h-[620px] translate-y-0 opacity-100'
-              : 'pointer-events-none mt-0 max-h-0 -translate-y-2 opacity-0'
-            }
-          `}
-        >
-          <div
-            className="
-              rounded-2xl p-3
-              shadow-[0_18px_50px_rgba(0,0,0,0.12)]
-            "
-            style={{
-              border: '1px solid var(--border)',
-              backgroundColor:
-                'color-mix(in srgb, var(--bg) 92%, transparent)',
-
-              backdropFilter: 'blur(24px) saturate(180%)',
-              WebkitBackdropFilter:
-                'blur(24px) saturate(180%)',
-            }}
-          >
-            {/* Navigation */}
-            <div className="flex flex-col gap-1">
-              {navItems.map((item) => {
-                const isActive =
-                  activeSection === item.href;
-
-                return (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() =>
-                      handleNavigation(item.href)
-                    }
-                    className="
-                      group flex min-h-11
-                      items-center justify-between
-                      rounded-xl px-3.5 py-2.5
-                      text-sm font-medium
-                      transition-all duration-200
-                    "
-                    style={{
-                      color: isActive
-                        ? 'var(--text-primary)'
-                        : 'var(--text-secondary)',
-
-                      backgroundColor: isActive
-                        ? 'var(--accent-bg)'
-                        : 'transparent',
-                    }}
-                  >
-                    <span>
-                      {t.nav[item.labelKey]}
-                    </span>
-
-                    {isActive && (
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{
-                          backgroundColor:
-                            'var(--accent)',
-                          boxShadow:
-                            '0 0 10px var(--accent)',
-                        }}
-                      />
-                    )}
-                  </a>
-                );
-              })}
-            </div>
-
-            {/* Divider */}
-            <div
-              className="my-3 h-px w-full"
-              style={{
-                backgroundColor: 'var(--border)',
-              }}
-            />
-
-            {/* Mobile settings */}
-            <div className="grid grid-cols-2 gap-2">
-              {/* Language */}
+            const inside = item.children.some((c) => c.href === active);
+            return (
               <div
-                className="
-                  flex h-11 items-center
-                  justify-between rounded-xl
-                  px-2
-                "
-                style={{
-                  border:
-                    '1px solid var(--border-strong)',
-                  backgroundColor:
-                    'var(--surface)',
-                }}
+                key={item.href}
+                className="relative"
+                onMouseEnter={() => setWork(true)}
+                onMouseLeave={() => setWork(false)}
               >
-                <Languages
-                  className="ml-1 h-4 w-4"
-                  style={{
-                    color: 'var(--text-muted)',
-                  }}
-                />
+                <button
+                  type="button"
+                  onClick={() => setWork(true)}
+                  aria-expanded={work}
+                  className={`flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium ${inside ? ACTIVE : work ? 'bg-[var(--nav-soft)] text-[var(--nav-text)]' : IDLE
+                    }`}
+                >
+                  {text(item)}
+                  <ChevronDown className={`h-4 w-4 transition-transform ${work ? 'rotate-180' : ''}`} />
+                </button>
 
-                <div className="flex items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setLang('en')}
-                    className="
-                      rounded-lg px-2 py-1.5
-                      text-xs font-bold
-                      transition-colors
-                    "
-                    style={{
-                      backgroundColor:
-                        lang === 'en'
-                          ? 'var(--accent-bg)'
-                          : 'transparent',
-
-                      color:
-                        lang === 'en'
-                          ? 'var(--accent-text)'
-                          : 'var(--text-muted)',
-                    }}
-                  >
-                    EN
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setLang('km')}
-                    className="
-                      rounded-lg px-2 py-1.5
-                      font-khmer text-xs
-                      font-semibold
-                    "
-                    style={{
-                      backgroundColor:
-                        lang === 'km'
-                          ? 'var(--accent-bg)'
-                          : 'transparent',
-
-                      color:
-                        lang === 'km'
-                          ? 'var(--accent-text)'
-                          : 'var(--text-muted)',
-                    }}
-                  >
-                    ខ្មែរ
-                  </button>
-                </div>
-              </div>
-
-              {/* Theme */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="
-                  flex h-11 items-center
-                  justify-center gap-2
-                  rounded-xl px-3
-                  text-sm font-medium
-                  transition-all
-                "
-                style={{
-                  border:
-                    '1px solid var(--border-strong)',
-                  backgroundColor:
-                    'var(--surface)',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-[17px] w-[17px]" />
-                ) : (
-                  <Moon className="h-[17px] w-[17px]" />
+                {work && (
+                  /* pt-4 bridges the gap so the menu stays open on hover */
+                  <div className="absolute left-1/2 top-full -translate-x-1/2 pt-4">
+                    <div className="flex w-48 flex-col rounded-[18px] border border-[var(--nav-line)] bg-[var(--nav-menu)] p-2 shadow-xl">
+                      {item.children.map((child) => link(child, 'flex h-11 items-center rounded-xl px-4'))}
+                    </div>
+                  </div>
                 )}
+              </div>
+            );
+          })}
+        </div>
 
-                <span>
-                  {theme === 'dark'
-                    ? 'Light'
-                    : 'Dark'}
-                </span>
-              </button>
-            </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'en' ? 'km' : 'en')}
+            aria-label={lang === 'en' ? 'Switch to Khmer' : 'Switch to English'}
+            className={`${ROUND} gap-2 px-3 text-xs font-semibold`}
+          >
+            <Globe className="h-4 w-4" />
+            {lang === 'en' ? 'KM' : 'EN'}
+          </button>
 
-            {/* Resume */}
+          <button type="button" onClick={toggleTheme} aria-label="Toggle theme" className={`${ROUND} w-9`}>
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+
+          {profile.resumeUrl && (
             <a
               href={profile.resumeUrl}
               target="_blank"
               rel="noreferrer"
-              onClick={close}
-              className="
-                group mt-3 flex h-11 w-full
-                items-center justify-center gap-2
-                rounded-xl text-sm font-semibold
-                text-white transition-all
-                duration-200
-              "
-              style={{
-                backgroundColor: 'var(--accent)',
-                boxShadow:
-                  '0 8px 20px color-mix(in srgb, var(--accent) 18%, transparent)',
-              }}
+              className={`hidden h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold md:flex ${ACTIVE}`}
             >
-              <ArrowDownToLine className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5" />
-
-              {t.nav.downloadResume}
+              <Download className="h-4 w-4" />
+              {labels.resume ?? 'Resume'}
             </a>
-          </div>
-        </div>
-      </header>
+          )}
 
-      {/* Mobile backdrop */}
-      <button
-        type="button"
-        aria-label="Close navigation menu"
-        onClick={close}
-        className={`
-          fixed inset-0 z-40
-          bg-black/20 backdrop-blur-[2px]
-          transition-opacity duration-300
-          lg:hidden
-          ${open
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0'
-          }
-        `}
-      />
-    </>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            className={`${ROUND} w-9 lg:hidden`}
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+      </nav>
+
+      {open && (
+        <div className="mx-auto mt-2 flex max-h-[calc(100dvh-100px)] max-w-7xl flex-col overflow-y-auto rounded-[22px] border border-[var(--nav-line)] bg-[var(--nav-menu)] p-3 lg:hidden">
+          {LINKS.map((item) => link(item, 'flex min-h-11 shrink-0 items-center rounded-xl px-4'))}
+          {profile.resumeUrl && (
+            <a
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`mt-2 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold md:hidden ${ACTIVE}`}
+            >
+              <Download className="h-4 w-4" />
+              {labels.downloadResume ?? 'Download resume'}
+            </a>
+          )}
+        </div>
+      )}
+    </header>
   );
 }
