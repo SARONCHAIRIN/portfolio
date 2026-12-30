@@ -24,6 +24,7 @@ export default function ProfilePhoto({ src }: { src: string }) {
             ))}
             <div className="orbit-photo">
                 <img src={src} alt="CHHAIRIN SARON - Flutter Developer" />
+        <div className="sun" aria-hidden="true" />
             </div>
             {PLANETS.map((p) => {
                 const label = p.moon ? `${p.name} and Dart` : p.name;
