@@ -17,17 +17,24 @@ const AppContext = createContext<AppContextValue | null>(null);
 const THEME_KEY = 'portfolio-theme';
 const LANG_KEY = 'portfolio-lang';
 
+function getInitialTheme(): Theme {
+  try {
+    const storedTheme = localStorage.getItem(THEME_KEY);
+    if (storedTheme === 'dark' || storedTheme === 'light') {
+      return storedTheme;
+    }
+  } catch {
+    // Fall back to dark mode if localStorage is unavailable.
+  }
+  return 'dark';
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
- const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [lang, setLangState] = useState<Language>('en');
 
-  // Initialize from localStorage / system
+  // Initialize language from localStorage
   useEffect(() => {
-    const storedTheme = localStorage.getItem(THEME_KEY) as Theme | null;
-    if (storedTheme === 'dark' || storedTheme === 'light') {
-      setTheme(storedTheme);
-    } 
-
     const storedLang = localStorage.getItem(LANG_KEY) as Language | null;
     if (storedLang === 'en' || storedLang === 'km') {
       setLangState(storedLang);
@@ -37,11 +44,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Apply theme to <html>
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'light') {
-      root.classList.add('light');
-    } else {
-      root.classList.remove('light');
-    }
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
     root.style.colorScheme = theme;
   }, [theme]);
 
