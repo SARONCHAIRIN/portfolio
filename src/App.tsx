@@ -1,3 +1,4 @@
+import StarField from '@/components/StarField';
 import { AppProvider } from '@/context/AppContext';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
@@ -16,6 +17,7 @@ function App() {
   return (
     <AppProvider>
       <CustomCursor />
+      <StarField />
 
       <div className="min-h-screen">
         <Navbar />
