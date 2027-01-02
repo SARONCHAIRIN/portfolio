@@ -241,6 +241,17 @@ export const otherProjects: OtherProject[] = [
     tagLabel: 'React',
   },
 
+  {
+    name: 'Cortis Photo Booth',
+    description:
+      'An interactive web photo booth app for capturing and customizing photos directly in the browser.',
+    image: '/images/projects/photobooth/photobooth.png',
+    tech: ['Web App', 'Vercel'],
+    href: 'https://cortis-photo-booth-rin.vercel.app',
+    github: 'https://github.com/SARONCHAIRIN/PhotoBooth',
+    tagLabel: 'Photo Booth',
+  },
+
 
 
 ];
